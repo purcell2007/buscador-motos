@@ -1,0 +1,9 @@
+{
+  "name": "Buscador de motos", "short_name": "Motos", "lang": "es", "start_url": "./", "scope": "./", "display": "standalone",
+  "background_color": "#0d4a9c", "theme_color": "#0d4a9c",
+  "icons": [
+    { "src": "icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ],
+  "share_target": { "action": "./", "method": "GET", "params": { "title": "c_titulo", "text": "c_texto", "url": "c_url" } }
+}

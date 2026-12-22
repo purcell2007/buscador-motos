@@ -1,0 +1,9 @@
+{
+  "name": "buscador-motos",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Buscador de motos nuevas y de segunda mano en varios portales a la vez",
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node server.mjs", "dev": "node --watch server.mjs", "test": "node --test" }
+}

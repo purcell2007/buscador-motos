@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Buscador de motos</title>
+<meta name="description" content="Busca motos nuevas y de segunda mano en Wallapop y Motos.net a la vez, por cilindrada y distancia, sin anuncios repetidos.">
+<meta property="og:title" content="Buscador de motos">
+<meta property="og:description" content="Motos nuevas y de segunda mano de varios portales en una sola búsqueda, sin repetidos.">
+<meta name="theme-color" content="#0d4a9c">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link rel="manifest" href="app.webmanifest">
+<link rel="preload" href="fonts/overpass.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilos.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<a class="saltar" href="#resultados">Saltar a los anuncios</a>
+
+<form id="busqueda" autocomplete="off" novalidate>
+  <header class="cartel">
+    <div class="panel">
+      <div class="titular">
+        <h1>Encuentra moto en varios portales a la vez</h1>
+        <p>Anuncios reales de Wallapop y Motos.net, sin repetidos y al precio más bajo.</p>
+      </div>
+      <div class="campos">
+        <div class="campo c-moto">
+          <label for="q">Marca y modelo</label>
+          <input id="q" name="q" type="search" list="marcas" placeholder="Cualquier moto" enterkeyhint="search" maxlength="80">
+          <datalist id="marcas"></datalist>
+        </div>
+        <div class="campo c-lugar">
+          <label for="lugar">Localidad</label>
+          <div class="con-boton">
+            <input id="lugar" name="lugar" type="text" placeholder="Toda España" role="combobox" aria-expanded="false" aria-controls="lugares" aria-autocomplete="list" maxlength="80">
+            <button type="button" id="ubicacion" aria-label="Usar mi ubicación" title="Usar mi ubicación">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+            </button>
+          </div>
+          <ul id="lugares" role="listbox" aria-label="Localidades" hidden></ul>
+        </div>
+        <button class="buscar" type="submit">Buscar motos</button>
+        <fieldset class="campo c-cc">
+          <legend>Cilindrada</legend>
+          <div class="fichas" id="fichas-cc"></div>
+          <div class="rango">
+            <label for="ccMin">Desde</label><input id="ccMin" name="ccMin" type="number" inputmode="numeric" min="0" max="3000" placeholder="cc">
+            <label for="ccMax">hasta</label><input id="ccMax" name="ccMax" type="number" inputmode="numeric" min="0" max="3000" placeholder="cc">
+          </div>
+        </fieldset>
+      </div>
+    </div>
+    <div class="carretera">
+      <label for="radio">Distancia máxima <span id="radio-ayuda">Elige una localidad para usar la distancia</span></label>
+      <div class="via">
+        <output for="radio" id="radio-valor" class="hito"><b>km</b><span></span></output>
+        <input id="radio" type="range" min="0" max="9" step="1" value="9">
+      </div>
+    </div>
+  </header>
+
+  <main class="cuerpo">
+    <aside id="filtros" aria-label="Más filtros">
+      <div class="filtros-cabeza"><h2>Filtros</h2><button type="button" id="cerrar-filtros" class="texto">Cerrar</button></div>
+      <fieldset><legend>Precio</legend><div class="rango">
+        <label for="pMin">Desde</label><input id="pMin" name="pMin" type="number" inputmode="numeric" min="0" placeholder="€">
+        <label for="pMax">hasta</label><input id="pMax" name="pMax" type="number" inputmode="numeric" min="0" placeholder="€"></div></fieldset>
+      <fieldset><legend>Año</legend><div class="rango">
+        <label for="yMin">Desde</label><input id="yMin" name="yMin" type="number" inputmode="numeric" min="1950" max="2100" placeholder="año">
+        <label for="yMax">hasta</label><input id="yMax" name="yMax" type="number" inputmode="numeric" min="1950" max="2100" placeholder="año"></div></fieldset>
+      <div class="campo"><label for="kmMax">Kilómetros</label><select id="kmMax" name="kmMax">
+        <option value="">Sin límite</option><option value="5000">Hasta 5.000</option><option value="10000">Hasta 10.000</option><option value="20000">Hasta 20.000</option>
+        <option value="40000">Hasta 40.000</option><option value="60000">Hasta 60.000</option></select></div>
+      <div class="campo"><label for="estado">Estado</label><select id="estado" name="estado">
+        <option value="">Nuevas y de segunda mano</option><option value="usada">Segunda mano</option><option value="nueva">Nuevas</option></select></div>
+      <div class="campo"><label for="vendedor">Vendedor</label><select id="vendedor" name="vendedor">
+        <option value="">Cualquiera</option><option value="particular">Particular</option><option value="profesional">Profesional</option></select></div>
+      <fieldset><legend>Portales</legend><div id="portales" class="lista-portales"></div></fieldset>
+      <button type="button" id="limpiar" class="texto">Quitar todos los filtros</button>
+      <button type="button" id="ver-resultados" class="buscar">Ver anuncios</button>
+    </aside>
+
+    <section id="resultados" tabindex="-1" aria-labelledby="cuenta">
+      <div class="barra">
+        <h2 id="cuenta" aria-live="polite">Buscando motos…</h2>
+        <div class="acciones">
+          <label for="orden">Ordenar por</label>
+          <select id="orden" name="orden">
+            <option value="recientes">Más recientes</option><option value="precio">Precio más bajo</option><option value="cerca">Más cerca</option>
+            <option value="km">Menos kilómetros</option><option value="year">Año más nuevo</option></select>
+          <button type="button" id="compartir" class="texto">Compartir búsqueda</button>
+        </div>
+      </div>
+      <p id="avisos" role="status"></p>
+      <div id="falta" class="falta" hidden><span></span> <button type="button" class="texto" aria-pressed="false">Mostrarlos</button></div>
+      <ul id="lista"></ul>
+      <div id="fin"></div>
+      <button type="button" id="mas" class="buscar" hidden>Traer más anuncios</button>
+
+      <section class="otros" aria-labelledby="otros-t">
+        <h2 id="otros-t">Mira también en Facebook y Milanuncios</h2>
+        <p>Estos dos portales no dejan que otras webs muestren sus anuncios. Abre allí esta misma búsqueda y, si ves una moto que te guste, añádela aquí para compararla con el resto.</p>
+        <div class="botones">
+          <a id="ir-facebook" class="boton" target="_blank" rel="noopener noreferrer">Buscar en Facebook Marketplace</a>
+          <a id="ir-milanuncios" class="boton" target="_blank" rel="noopener noreferrer">Buscar en Milanuncios</a>
+          <button type="button" id="anadir" class="boton">Añadir un anuncio</button>
+        </div>
+      </section>
+    </section>
+  </main>
+  <button type="button" id="abrir-filtros" class="flotante" aria-controls="filtros" aria-expanded="false">Filtros</button>
+</form>
+
+<footer>
+  <p>Este buscador no vende motos ni tiene relación con los portales. Cada anuncio pertenece a su autor y a su portal: comprueba siempre los datos en la página original antes de pagar.</p>
+  <p>Localidades: <a href="https://www.geonames.org/" target="_blank" rel="noopener noreferrer">GeoNames</a> (CC BY 4.0). Las distancias son en línea recta.</p>
+</footer>
+
+<dialog id="ficha" aria-labelledby="ficha-t"></dialog>
+
+<dialog id="nuevo" aria-labelledby="nuevo-t">
+  <form id="form-nuevo" method="dialog" novalidate>
+    <h2 id="nuevo-t">Añadir un anuncio</h2>
+    <p>Copia los datos tal como aparecen en el anuncio. Se guarda solo en este dispositivo.</p>
+    <div class="campo"><label for="n-url">Enlace del anuncio</label><input id="n-url" type="url" inputmode="url" placeholder="https://" required></div>
+    <div class="campo"><label for="n-titulo">Título</label><input id="n-titulo" type="text" maxlength="120" required></div>
+    <div class="dos">
+      <div class="campo"><label for="n-precio">Precio (€)</label><input id="n-precio" type="number" inputmode="numeric" min="1" required></div>
+      <div class="campo"><label for="n-cc">Cilindrada (cc)</label><input id="n-cc" type="number" inputmode="numeric" min="0"></div>
+      <div class="campo"><label for="n-year">Año</label><input id="n-year" type="number" inputmode="numeric" min="1950" max="2100"></div>
+      <div class="campo"><label for="n-km">Kilómetros</label><input id="n-km" type="number" inputmode="numeric" min="0"></div>
+    </div>
+    <div class="campo"><label for="n-lugar">Localidad</label><input id="n-lugar" type="text" list="n-lugares" maxlength="80"><datalist id="n-lugares"></datalist></div>
+    <div class="campo"><label for="n-foto">Foto o captura (opcional)</label><input id="n-foto" type="file" accept="image/*"></div>
+    <p id="n-error" role="alert"></p>
+    <div class="botones"><button type="submit" class="buscar">Guardar anuncio</button><button type="button" class="texto" data-cerrar>Cancelar</button></div>
+  </form>
+</dialog>
+<noscript><p class="saltar" style="position:static">Este buscador necesita JavaScript para consultar los portales.</p></noscript>
+</body>
+</html>

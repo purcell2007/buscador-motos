@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: buscador-motos
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: "true"
+    startCommand: node server.mjs
+    healthCheckPath: /salud
+    envVars:
+      - key: TRUST_PROXY
+        value: "1"
