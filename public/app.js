@@ -225,6 +225,12 @@ function tarjeta(x) {
 }
 
 /* ---------- Ficha ---------- */
+async function copiarEnlace(url, boton) {
+  try { await navigator.clipboard.writeText(url); boton.textContent = 'Enlace copiado'; }
+  catch { prompt('Copia este enlace:', url); }
+  setTimeout(() => { boton.textContent = 'Copiar enlace del anuncio'; }, 2500);
+}
+
 function flecha(clase, nombre, onclick) {
   const b = h('button', { type: 'button', clase, 'aria-label': nombre, onclick });
   b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${clase === 'previa' ? 'M15 4 7 12l8 8' : 'M9 4l8 8-8 8'}"/></svg>`;
@@ -256,6 +262,8 @@ function abrir(x) {
         dato('Lugar', sitio(x)), dato('Distancia', x.dist != null ? `${nf.format(x.dist)} km de ${lugar?.nombre ?? 'ti'}` : null),
         dato('Publicado', x.fecha ? new Date(x.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : null)),
       h('a', { clase: 'buscar', href: segura(x.url), target: '_blank', rel: 'noopener noreferrer' }, `Ver el anuncio en ${nombrePortal(x.portal)}`),
+      h('div', {}, h('button', { type: 'button', clase: 'texto', onclick: (e) => copiarEnlace(x.url, e.target) }, 'Copiar enlace del anuncio'),
+        h('p', { clase: 'sitio' }, 'Si el portal da un error 403, pega el enlace en Chrome o Safari.')),
       x.repetidos.length > 0 && h('div', { clase: 'repes' }, h('h3', {}, 'La misma moto, en otro anuncio'),
         h('ul', {}, x.repetidos.map((r) => h('li', {}, fuera(r.url, `${nombrePortal(r.portal)}, ${euros(r.precio)}`))))),
       nota && h('p', { role: 'status' }, nota),
