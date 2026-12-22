@@ -57,3 +57,9 @@ test('descarta recambios y busca sin importar guiones', () => {
   assert.equal(pareceMoto({ titulo: 'Moto Beta Supermoto' }), true);
   assert.ok(contiene({ titulo: 'Yamaha MT-07' }, 'yamaha mt07'));
 });
+test('sitúa los nombres tal como los escriben los portales', async () => {
+  const { situar } = await import('../lib/completar.mjs');
+  for (const [c, p] of [['Arona', 'Sta. C. Tenerife'], ['Paso', 'Sta. C. Tenerife'], ['Alicante / Alacant', 'Alicante'], ['Villajoyosa / La Vila Joiosa', 'Alicante'], ['Barcelona', 'Barcelona']])
+    assert.ok(situar(c, p), `${c}, ${p}`);
+  assert.equal(situar('Pueblo Inexistente', 'Madrid'), null);
+});

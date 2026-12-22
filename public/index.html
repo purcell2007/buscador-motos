@@ -54,10 +54,13 @@
       </div>
     </div>
     <div class="carretera">
-      <label for="radio">Distancia máxima <span id="radio-ayuda">Elige una localidad para usar la distancia</span></label>
+      <div class="distancia" role="group" aria-labelledby="dist-t">
+        <h2 id="dist-t">Kilómetros a la redonda <span id="radio-ayuda" role="status"></span></h2>
+        <div class="fichas" id="fichas-radio"></div>
+      </div>
       <div class="via">
         <output for="radio" id="radio-valor" class="hito"><b>km</b><span></span></output>
-        <input id="radio" type="range" min="0" max="9" step="1" value="9">
+        <input id="radio" type="range" min="0" max="11" step="1" value="11" aria-label="Kilómetros a la redonda">
       </div>
     </div>
   </header>
@@ -96,19 +99,18 @@
       </div>
       <p id="avisos" role="status"></p>
       <div id="falta" class="falta" hidden><span></span> <button type="button" class="texto" aria-pressed="false">Mostrarlos</button></div>
+      <section class="otros" aria-labelledby="otros-t">
+        <h2 id="otros-t">Busca lo mismo en Facebook y Milanuncios</h2>
+        <p>No dejan que otras webs muestren sus anuncios, así que se abren en su página.</p>
+        <div class="botones">
+          <a id="ir-facebook" class="boton" target="_blank" rel="noopener noreferrer">Facebook Marketplace</a>
+          <a id="ir-milanuncios" class="boton" target="_blank" rel="noopener noreferrer">Milanuncios</a>
+          <button type="button" id="anadir" class="boton">Añadir aquí un anuncio que he visto</button>
+        </div>
+      </section>
       <ul id="lista"></ul>
       <div id="fin"></div>
       <button type="button" id="mas" class="buscar" hidden>Traer más anuncios</button>
-
-      <section class="otros" aria-labelledby="otros-t">
-        <h2 id="otros-t">Mira también en Facebook y Milanuncios</h2>
-        <p>Estos dos portales no dejan que otras webs muestren sus anuncios. Abre allí esta misma búsqueda y, si ves una moto que te guste, añádela aquí para compararla con el resto.</p>
-        <div class="botones">
-          <a id="ir-facebook" class="boton" target="_blank" rel="noopener noreferrer">Buscar en Facebook Marketplace</a>
-          <a id="ir-milanuncios" class="boton" target="_blank" rel="noopener noreferrer">Buscar en Milanuncios</a>
-          <button type="button" id="anadir" class="boton">Añadir un anuncio</button>
-        </div>
-      </section>
     </section>
   </main>
   <button type="button" id="abrir-filtros" class="flotante" aria-controls="filtros" aria-expanded="false">Filtros</button>

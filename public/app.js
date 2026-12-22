@@ -4,6 +4,7 @@ const $ = (id) => document.getElementById(id);
 const form = $('busqueda');
 const nf = new Intl.NumberFormat('es-ES', { useGrouping: 'always' });
 const euros = (n) => (n ? `${nf.format(n)} €` : 'Precio no indicado');
+const TODA = RADIOS.length - 1; // última posición: toda España
 const TOPE = 1000; // anuncios leídos como máximo en una búsqueda
 const TANDA = 3; // páginas de cada portal por tanda
 
@@ -296,16 +297,17 @@ function ponerLugar(c, texto) {
   if (c) $('lugar').value = texto ?? etiqueta(c);
   $('radio').disabled = !c;
   if (c && RADIOS[$('radio').value] === 0 && !ponerLugar.tocado) $('radio').value = 3;
-  if (!c) $('radio').value = 9;
+  if (!c) $('radio').value = TODA;
   pintarRadio();
 }
 function pintarRadio() {
+  [...$('fichas-radio').children].forEach((b) => b.setAttribute('aria-pressed', b.value === String(RADIOS[$('radio').value])));
   const r = $('radio'), km = RADIOS[r.value];
-  r.parentElement.style.setProperty('--p', r.value / 9);
+  r.parentElement.style.setProperty('--p', r.value / TODA);
   $('radio-valor').lastElementChild.textContent = km ? km : 'España';
   $('radio-valor').firstElementChild.textContent = km ? 'km' : 'toda';
   r.setAttribute('aria-valuetext', km ? `${km} kilómetros` : 'Toda España');
-  $('radio-ayuda').textContent = lugar ? `desde ${lugar.nombre}` : 'Elige una localidad para usar la distancia';
+  $('radio-ayuda').textContent = lugar ? `desde ${lugar.nombre}` : 'Escribe antes tu localidad';
 }
 
 let opciones = [], marcada = -1;
@@ -457,6 +459,13 @@ function pintarFichas() {
   [...$('fichas-cc').children].forEach((b, i) => b.setAttribute('aria-pressed', String(CILINDRADAS[i][1]) === $('ccMin').value && String(CILINDRADAS[i][2]) === $('ccMax').value));
 }
 $('fichas-cc').append(...CILINDRADAS.map(([t, a, b]) => h('button', { type: 'button', onclick: () => { $('ccMin').value = a; $('ccMax').value = b; pintarFichas(); pronto(0); } }, t)));
+$('fichas-radio').append(...[10, 25, 50, 100, 200, 300, 500, 0].map((km) => h('button', { type: 'button', value: km, onclick: () => {
+  if (!lugar && km) { aviso('Escribe tu localidad y vuelve a elegir los kilómetros.'); return campoLugar.focus(); }
+  ponerLugar.tocado = true;
+  $('radio').value = RADIOS.indexOf(km);
+  pintarRadio();
+  pronto(0);
+} }, km ? `${km} km` : 'Toda España')));
 $('marcas').append(...MARCAS.map((m) => h('option', { value: m })));
 
 form.addEventListener('submit', (e) => {

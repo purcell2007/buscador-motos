@@ -56,7 +56,7 @@ export function anoEscrito(texto) {
 }
 
 // Recambios y ropa que los vendedores cuelan en la categoría de motos.
-const NO_ES_MOTO = /^\W*(?:\d+ )?(?:set de|suspension|parabrisas|mando|pantalones|gafas|escapes|bolsas?|collarin|lavadora|motorola|elevador|cubrecarter|rotor|carcasas?|alfombrilla|fueraborda|cubremanos|barras?|casco|cascos|intermitentes?|tijas?|tapas?|linea de escape|linea completa|bombas?|embrague|discos?|pastillas|pinzas?|pistones?|piston|cilindro|culata|ciguenal|carburador(?:es)?|centralita|cuadro|cuentakilometros|estriberas?|colin|guardabarros|manetas?|punos|basculante|chasis|radiador|catalizador|silenciador|colectores?|cadena|corona|pinon|variador|correa|filtros?|aceite|alarma|antirrobo|candado|pata de cabra|pantalla|quilla|tapon|topcase|top case|respaldo|kit|juego de|lote de|accesorios|camiseta|sudadera|traje|peto|libro|poster|maqueta|despiece|recambio|recambios|piezas?|guantes|chaqueta|cazadora|mono|botas|pantalon|maleta|maletas|baul|alforjas|escape|tubo de escape|cupula|llantas?|ruedas?|neumaticos?|asiento|faro|deposito|carenado|carenados|espejos?|retrovisor|retrovisores|manillar|soporte|soportes|remolque|patinete|porta ?equipajes?|parrilla|defensas?|funda|intercomunicador|motor|plasticos|horquilla|amortiguador|bateria|cargador|manual|caballete|kit|topes|busco|compro|se busca|alquiler|alquilo)\b|\b(?:infantil|para ninos|de juguete|miniatura|despiece|patinete)\b/;
+const NO_ES_MOTO = /^\W*(?:(?:se )?vend[eo] )?(?:\d+ )?(?:zapatillas?|zapatos?|cubre ?\w*|camaras?|scooter de movilidad|set de|suspension|parabrisas|mando|pantalones|gafas|escapes|bolsas?|collarin|lavadora|motorola|elevador|cubrecarter|rotor|carcasas?|alfombrilla|fueraborda|cubremanos|barras?|casco|cascos|intermitentes?|tijas?|tapas?|linea de escape|linea completa|bombas?|embrague|discos?|pastillas|pinzas?|pistones?|piston|cilindro|culata|ciguenal|carburador(?:es)?|centralita|cuadro|cuentakilometros|estriberas?|colin|guardabarros|manetas?|punos|basculante|chasis|radiador|catalizador|silenciador|colectores?|cadena|corona|pinon|variador|correa|filtros?|aceite|alarma|antirrobo|candado|pata de cabra|pantalla|quilla|tapon|topcase|top case|respaldo|kit|juego de|lote de|accesorios|camiseta|sudadera|traje|peto|libro|poster|maqueta|despiece|recambio|recambios|piezas?|guantes|chaqueta|cazadora|mono|botas|pantalon|maleta|maletas|baul|alforjas|escape|tubo de escape|cupula|llantas?|ruedas?|neumaticos?|asiento|faro|deposito|carenado|carenados|espejos?|retrovisor|retrovisores|manillar|soporte|soportes|remolque|patinete|porta ?equipajes?|parrilla|defensas?|funda|intercomunicador|motor|plasticos|horquilla|amortiguador|bateria|cargador|manual|caballete|kit|topes|busco|compro|se busca|alquiler|alquilo)\b|\b(?:infantil|para ninos|de juguete|miniatura|despiece|patinete)\b/;
 export const pareceMoto = (x) => !NO_ES_MOTO.test(normal(x.titulo));
 
 const plano = (s) => normal(s).replace(/[^a-z0-9]+/g, '');
@@ -146,7 +146,7 @@ export function sinRepetir(lista) {
   });
 }
 
-export const RADIOS = [5, 10, 25, 50, 75, 100, 150, 200, 300, 0]; // 0 = toda España
+export const RADIOS = [5, 10, 25, 50, 75, 100, 150, 200, 300, 400, 500, 0]; // 0 = toda España
 
 // Devuelve 'si', 'no' o 'falta' (el anuncio no da un dato que el filtro necesita).
 export function cumple(x, f) {

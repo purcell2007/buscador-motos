@@ -183,3 +183,13 @@ dialog::backdrop{background:#000a}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
 @media(prefers-contrast:more){:root{--suave:var(--tinta);--linea:var(--tinta)}}
+
+/* Distancia y otros portales */
+.distancia{max-width:1280px;margin:auto;padding-inline:max(16px,3vw)}
+.distancia h2{font-size:1.15rem;margin-bottom:10px}
+.distancia h2 span{font-weight:400;font-size:1rem;margin-left:6px}
+.carretera{padding-top:18px}
+.via{margin-top:58px}
+.otros{margin-top:16px;padding:18px 22px}
+.otros h2{font-size:1.2rem}.otros p{margin:4px 0 12px}
+@media(max-width:680px){.distancia .fichas{flex-wrap:wrap;overflow:visible;margin:0;padding:0}.distancia h2 span{display:block;margin:2px 0 0}.otros{padding:16px}}
