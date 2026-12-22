@@ -228,13 +228,17 @@ function tarjeta(x) {
     h('p', { clase: 'datos' }, lineaDatos(x)),
     h('p', { clase: 'sitio' }, sitio(x)),
     mejor && h('p', { clase: 'mejor' }, `También en ${nombrePortal(mejor.portal)} por ${euros(mejor.precio)}`),
-    h('a', { clase: 'enlace', href: segura(x.url), target: '_blank', rel: 'noopener noreferrer' }, `Ver en ${nombrePortal(x.portal)}`)));
+    enApp(x) ? h('a', { clase: 'enlace', href: enApp(x) }, 'Abrir en la app de Wallapop')
+      : h('a', { clase: 'enlace', href: segura(x.url), target: '_blank', rel: 'noopener noreferrer' }, `Ver en ${nombrePortal(x.portal)}`)));
 }
 
 /* ---------- Ficha ---------- */
 // Enlace que Wallapop declara para su app de Android; sin la app, se abre su web.
+const ANDROID = /Android/i.test(navigator.userAgent);
+// Navegador metido dentro de otra app (WhatsApp, Facebook...): los portales suelen bloquearlo.
+const INCRUSTADO = /; wv\)|FBAN|FBAV|Instagram|Line\//.test(navigator.userAgent);
 function enApp(x) {
-  const n = x.portal === 'wallapop' && /Android/i.test(navigator.userAgent) && x.url.match(/-(\d+)$/)?.[1];
+  const n = x.portal === 'wallapop' && ANDROID && !INCRUSTADO && x.url.match(/-(\d+)$/)?.[1];
   return n && `intent://i/${n}#Intent;scheme=wallapop;package=com.wallapop;S.browser_fallback_url=${encodeURIComponent(x.url)};end`;
 }
 
@@ -274,8 +278,8 @@ function abrir(x) {
         dato('Vendedor', { particular: 'Particular', profesional: 'Profesional' }[v('vendedor')]),
         dato('Lugar', sitio(x)), dato('Distancia', x.dist != null ? `${nf.format(x.dist)} km de ${lugar?.nombre ?? 'ti'}` : null),
         dato('Publicado', x.fecha ? new Date(x.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : null)),
-      h('a', { clase: 'buscar', href: segura(x.url), target: '_blank', rel: 'noopener noreferrer' }, `Ver el anuncio en ${nombrePortal(x.portal)}`),
       enApp(x) && h('a', { clase: 'buscar', href: enApp(x) }, 'Abrir en la app de Wallapop'),
+      h('a', { clase: enApp(x) ? 'enlace' : 'buscar', href: segura(x.url), target: '_blank', rel: 'noopener noreferrer' }, enApp(x) ? 'Ver en la web de Wallapop' : `Ver el anuncio en ${nombrePortal(x.portal)}`),
       h('div', {}, h('button', { type: 'button', clase: 'texto', onclick: (e) => copiarEnlace(x.url, e.target) }, 'Copiar enlace del anuncio'),
         h('p', { clase: 'sitio' }, 'Si el portal da un error 403, pega el enlace en Chrome o Safari.')),
       x.repetidos.length > 0 && h('div', { clase: 'repes' }, h('h3', {}, 'La misma moto, en otro anuncio'),
@@ -531,6 +535,12 @@ matchMedia('(max-width: 960px)').addEventListener('change', () => { if (hoja.cla
 new IntersectionObserver((e) => abrirHoja.classList.toggle('fuera', !e[0].isIntersecting), { rootMargin: '0px 0px -25% 0px' }).observe($('resultados'));
 
 /* ---------- Arranque ---------- */
+if (INCRUSTADO) {
+  $('incrustado').hidden = false;
+  $('copiar-web').addEventListener('click', async (e) => {
+    try { await navigator.clipboard.writeText(location.href); e.target.textContent = 'Enlace copiado'; } catch { prompt('Copia este enlace:', location.href); }
+  });
+}
 huesos();
 try {
   portales = await (await fetch('api/portales')).json();
