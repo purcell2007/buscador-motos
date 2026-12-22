@@ -60,6 +60,7 @@ async function pagina(portal, f, mia) {
     const r = await fetch(`api/anuncios?${p}`);
     const d = await r.json();
     if (mia !== vuelta) return false;
+    if (d.cerrado) { s.cerrado = true; s.enlace = d.enlace; }
     if (!r.ok) throw new Error(d.error);
     for (const x of d.items) if (!anuncios.has(x.id)) anuncios.set(x.id, x);
     s.leidos += d.items.length;
@@ -168,13 +169,19 @@ function estadoCarga() {
   const n = visibles.length;
   $('cuenta').textContent = !n ? (cargando ? 'Buscando motos…' : 'Sin resultados') : `${nf.format(n)} ${n === 1 ? 'moto' : 'motos'}${cargando ? ' y buscando más…' : ''}`;
   const repes = visibles.reduce((s, x) => s + x.repetidos.length, 0);
-  const fallos = activos().filter((p) => fuentes[p.id]?.error).map((p) => `${p.nombre}: ${fuentes[p.id].error}`);
+  const fallos = activos().filter((p) => fuentes[p.id]?.error && !fuentes[p.id].cerrado).map((p) => `${p.nombre}: ${fuentes[p.id].error}`);
   $('avisos').textContent = [
     !cargando && repes ? `${nf.format(repes)} ${repes === 1 ? 'anuncio repetido unido' : 'anuncios repetidos unidos'} al más barato.` : '', ...fallos].filter(Boolean).join(' ');
   for (const p of portales) {
     const s = fuentes[p.id];
-    $(`n-${p.id}`).textContent = !s ? '' : s.error ? 'sin respuesta' : `${nf.format(s.leidos)} leídos`;
+    $(`n-${p.id}`).textContent = !s ? '' : s.cerrado ? 'en su web' : s.error ? 'sin respuesta' : `${nf.format(s.leidos)} leídos`;
   }
+  const cerrados = portales.filter((p) => fuentes[p.id]?.cerrado && segura(fuentes[p.id].enlace));
+  $('ir-cerrados').replaceChildren(...cerrados.map((p) => h('a', { clase: 'boton', href: fuentes[p.id].enlace, target: '_blank', rel: 'noopener noreferrer' }, `${p.nombre}, con tus filtros`)));
+  const lista = new Intl.ListFormat('es');
+  $('otros-t').textContent = `Busca lo mismo en ${lista.format([...cerrados.map((p) => p.nombre), 'Facebook', 'Milanuncios'])}`;
+  const dentro = portales.filter((p) => !fuentes[p.id]?.cerrado).map((p) => p.nombre);
+  if (dentro.length) $('lema').textContent = `Anuncios reales de ${lista.format(dentro)}, sin repetidos y al precio más bajo.`;
   $('mas').hidden = !quedan() || !n;
   $('mas').disabled = cargando;
   $('mas').textContent = cargando ? 'Buscando más anuncios…' : 'Traer más anuncios';
@@ -225,6 +232,12 @@ function tarjeta(x) {
 }
 
 /* ---------- Ficha ---------- */
+// Enlace que Wallapop declara para su app de Android; sin la app, se abre su web.
+function enApp(x) {
+  const n = x.portal === 'wallapop' && /Android/i.test(navigator.userAgent) && x.url.match(/-(\d+)$/)?.[1];
+  return n && `intent://i/${n}#Intent;scheme=wallapop;package=com.wallapop;S.browser_fallback_url=${encodeURIComponent(x.url)};end`;
+}
+
 async function copiarEnlace(url, boton) {
   try { await navigator.clipboard.writeText(url); boton.textContent = 'Enlace copiado'; }
   catch { prompt('Copia este enlace:', url); }
@@ -262,6 +275,7 @@ function abrir(x) {
         dato('Lugar', sitio(x)), dato('Distancia', x.dist != null ? `${nf.format(x.dist)} km de ${lugar?.nombre ?? 'ti'}` : null),
         dato('Publicado', x.fecha ? new Date(x.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' }) : null)),
       h('a', { clase: 'buscar', href: segura(x.url), target: '_blank', rel: 'noopener noreferrer' }, `Ver el anuncio en ${nombrePortal(x.portal)}`),
+      enApp(x) && h('a', { clase: 'buscar', href: enApp(x) }, 'Abrir en la app de Wallapop'),
       h('div', {}, h('button', { type: 'button', clase: 'texto', onclick: (e) => copiarEnlace(x.url, e.target) }, 'Copiar enlace del anuncio'),
         h('p', { clase: 'sitio' }, 'Si el portal da un error 403, pega el enlace en Chrome o Safari.')),
       x.repetidos.length > 0 && h('div', { clase: 'repes' }, h('h3', {}, 'La misma moto, en otro anuncio'),

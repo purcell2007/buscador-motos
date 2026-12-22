@@ -4,7 +4,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { PORTALES } from './lib/portales/index.mjs';
-import { ErrorPortal } from './lib/http.mjs';
+import { ErrorPortal, PortalCerrado } from './lib/http.mjs';
 import { completar } from './lib/completar.mjs';
 
 const PUBLICO = join(fileURLToPath(new URL('.', import.meta.url)), 'public');
@@ -13,6 +13,7 @@ const TIPOS = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=
 const CACHE_MS = 5 * 60_000;
 const cache = new Map();
 const visitas = new Map();
+const cerrados = new Map(); // portales que han rechazado la consulta: no se insiste en 10 minutos
 
 const SEGURIDAD = {
   'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'SAMEORIGIN',
@@ -70,6 +71,8 @@ async function anuncios(req, res, p) {
   if (demasiadas(req)) return json(req, res, 429, { error: 'Demasiadas búsquedas seguidas. Espera un minuto.' });
   const f = filtros(p);
   const cursor = (p.get('cursor') ?? '').slice(0, 6000) || null;
+  const cerrado = () => json(req, res, 503, { cerrado: true, enlace: portal.enlace?.(f) ?? null, error: 'No permite mostrar sus anuncios aquí ahora mismo.' });
+  if (cerrados.get(portal.id) > Date.now()) return cerrado();
   try {
     json(req, res, 200, await recordar([portal.id, f, cursor], async () => {
       const r = await portal.buscar(f, cursor);
@@ -77,6 +80,7 @@ async function anuncios(req, res, p) {
     }));
   } catch (e) {
     console.error(`[${portal.id}]`, e.message);
+    if (e instanceof PortalCerrado) { cerrados.set(portal.id, Date.now() + 10 * 60_000); return cerrado(); }
     json(req, res, 502, { error: e instanceof ErrorPortal ? e.message : 'No se ha podido leer la respuesta del portal.' });
   }
 }

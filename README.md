@@ -28,7 +28,7 @@ Necesita un servidor que ejecute Node (no vale un alojamiento solo de archivos),
 | Portal | Situación |
 |---|---|
 | Wallapop | En directo. Usa la búsqueda interna de su web, que no está documentada y puede cambiar. |
-| Motos.net | En directo, leyendo su página de resultados. Sus condiciones reservan los derechos sobre el contenido. |
+| Motos.net | En directo, leyendo su página de resultados. Rechaza las consultas desde Render (403): entonces la web ofrece un enlace a su página con los mismos filtros y no insiste en 10 minutos. Sus condiciones reservan los derechos sobre el contenido. |
 | Milanuncios | Bloquea las consultas automáticas con un captcha. Se abre la búsqueda en su web. |
 | Facebook Marketplace | Prohíbe la recogida automática sin permiso escrito. Se abre la búsqueda en su web. |
 
