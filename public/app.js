@@ -179,7 +179,7 @@ function estadoCarga() {
   const cerrados = portales.filter((p) => fuentes[p.id]?.cerrado && segura(fuentes[p.id].enlace));
   $('ir-cerrados').replaceChildren(...cerrados.map((p) => h('a', { clase: 'boton', href: fuentes[p.id].enlace, target: '_blank', rel: 'noopener noreferrer' }, `${p.nombre}, con tus filtros`)));
   const lista = new Intl.ListFormat('es');
-  $('otros-t').textContent = `Busca lo mismo en ${lista.format([...cerrados.map((p) => p.nombre), 'Facebook', 'Milanuncios'])}`;
+  $('otros-t').textContent = `Busca lo mismo en ${lista.format([...cerrados.map((p) => p.nombre), 'Facebook', 'Milanuncios', 'eBay'])}`;
   const dentro = portales.filter((p) => !fuentes[p.id]?.cerrado).map((p) => p.nombre);
   if (dentro.length) $('lema').textContent = `Anuncios reales de ${lista.format(dentro)}, sin repetidos y al precio más bajo.`;
   $('mas').hidden = !quedan() || !n;
@@ -392,6 +392,10 @@ function enlacesFuera() {
   if (f.pMin) ma.set('desde', f.pMin);
   if (f.pMax) ma.set('hasta', f.pMax);
   $('ir-milanuncios').href = `https://www.milanuncios.com/anuncios/?${ma}`;
+  const eb = new URLSearchParams({ _nkw: f.q || '', _sacat: '9804' }); // 9804: Motos
+  if (f.pMin) eb.set('_udlo', f.pMin);
+  if (f.pMax) eb.set('_udhi', f.pMax);
+  $('ir-ebay').href = `https://www.ebay.es/sch/i.html?${eb}`;
 }
 
 function abrirNuevo(previo = {}) {

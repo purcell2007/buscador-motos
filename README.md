@@ -31,6 +31,7 @@ Necesita un servidor que ejecute Node (no vale un alojamiento solo de archivos),
 | Motos.net | En directo, leyendo su página de resultados. Rechaza las consultas desde Render (403): entonces la web ofrece un enlace a su página con los mismos filtros y no insiste en 10 minutos. Sus condiciones reservan los derechos sobre el contenido. |
 | Milanuncios | Bloquea las consultas automáticas con un captcha. Se abre la búsqueda en su web. |
 | Facebook Marketplace | Prohíbe la recogida automática sin permiso escrito. Se abre la búsqueda en su web. |
+| eBay | Su API oficial (Browse) exige aprobación de eBay Partner Network y contrato para usarla en producción. Mientras tanto se abre la búsqueda en su web. |
 
 Antes de darle un uso público amplio o comercial conviene pedir permiso a los portales. Para añadir otro, crea un archivo en `lib/portales/` y ponlo en `lib/portales/index.mjs`.
 
